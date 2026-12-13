@@ -53,14 +53,15 @@ public class CalculatorUI extends JFrame {
         modePanel.add(degBtn);
         centerPanel.add(modePanel, BorderLayout.NORTH);
 
-        JPanel grid = new JPanel(new GridLayout(6, 5, 5, 5));
+        JPanel grid = new JPanel(new GridLayout(7, 5, 5, 5));
         String[] buttons = {
                 "MC", "MR", "M+", "(", ")",
                 "sin", "cos", "tan", "sqrt", "^",
                 "ln", "log", "exp", "abs", "/",
-                "7", "8", "9", "pi", "*",
-                "4", "5", "6", "e", "-",
-                "1", "2", "3", "0", "."
+                "round", "floor", "ceil", "pi", "e",
+                "7", "8", "9", "x", "*",
+                "4", "5", "6", "y", "-",
+                "1", "2", "3", "0", "="
         };
 
         for (String text : buttons) {
@@ -97,6 +98,14 @@ public class CalculatorUI extends JFrame {
 
         JPanel varPanel = new JPanel(new BorderLayout());
         varPanel.setBorder(BorderFactory.createTitledBorder("Переменные"));
+        varsList.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                String selected = varsList.getSelectedValue();
+                if (selected != null && selected.contains("=")) {
+                    insertText(selected.split("=")[0].trim());
+                }
+            }
+        });
         JButton delVarBtn = new JButton("Удалить переменную");
         delVarBtn.addActionListener(e -> {
             String selected = varsList.getSelectedValue();
@@ -142,6 +151,10 @@ public class CalculatorUI extends JFrame {
             case "log":
             case "exp":
             case "abs":
+            case "round":
+            case "floor":
+            case "ceil":
+
                 insertText(text + "(");
                 break;
             default:
