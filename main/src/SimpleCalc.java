@@ -142,10 +142,10 @@ public class SimpleCalc {
         }
 
         private double parseTerm() throws CalcException {
-            double left = parsePower();
+            double left = parseUnary();
             while (match(TokenType.MUL, TokenType.DIV)) {
                 Token op = previous();
-                double right = parsePower();
+                double right = parseUnary();
                 if (op.type == TokenType.MUL) {
                     left *= right;
                 } else {
@@ -158,11 +158,13 @@ public class SimpleCalc {
             return left;
         }
 
+        // Степень (^) теперь стоит ВЫШЕ унарного минуса по приоритету и остаётся
+        // правоассоциативной
         private double parsePower() throws CalcException {
-            double base = parseUnary();
+            double base = parsePrimary();
             if (match(TokenType.POW)) {
                 Token op = previous();
-                double exponent = parsePower();
+                double exponent = parseUnary();
                 double res = Math.pow(base, exponent);
                 if (Double.isNaN(res))
                     throw new CalcException("Недопустимая степень", op.position);
@@ -172,12 +174,13 @@ public class SimpleCalc {
             return base;
         }
 
+        // Унарный минус (-5, -(2+3), -2^2 -> -(2^2))
         private double parseUnary() throws CalcException {
             if (match(TokenType.MINUS))
                 return -parseUnary();
             if (match(TokenType.PLUS))
                 return parseUnary();
-            return parsePrimary();
+            return parsePower();
         }
 
         private double parsePrimary() throws CalcException {
